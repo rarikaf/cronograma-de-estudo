@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronograma · ENEM 2026 / FUVEST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== Tokens ===== */
+  :root{
+    --ink-950:#0F1220;
+    --ink-900:#161A2C;
+    --ink-800:#1F2438;
+    --ink-700:#2B3150;
+    --ink-line: rgba(255,255,255,.08);
+    --paper-100:#F6F1E7;
+    --paper-000:#FFFCF6;
+    --paper-line: rgba(20,16,10,.10);
+    --violet:#7C6CF6;
+    --violet-soft: rgba(124,108,246,.16);
+    --amber:#FFB648;
+    --amber-soft: rgba(255,182,72,.18);
+    --coral:#FF6B57;
+    --coral-soft: rgba(255,107,87,.16);
+    --teal:#38B2A6;
+    --teal-soft: rgba(56,178,166,.16);
+
+    --bg: var(--ink-950);
+    --surface: var(--ink-900);
+    --surface-raised: var(--ink-800);
+    --line: var(--ink-line);
+    --text: #EDEAF7;
+    --text-dim: #9C9FBE;
+    --text-faint: #6C6F92;
+    --shadow: 0 10px 30px -12px rgba(0,0,0,.5);
+  }
+  [data-theme="light"]{
+    --bg: var(--paper-100);
+    --surface: var(--paper-000);
+    --surface-raised: #FFFFFF;
+    --line: var(--paper-line);
+    --text: #1C1A2A;
+    --text-dim: #5B5770;
+    --text-faint: #8B87A0;
+    --shadow: 0 10px 24px -14px rgba(40,30,10,.25);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    transition: background .3s ease, color .3s ease;
+    min-height:100vh;
+  }
+  h1,h2,h3, .display{
+    font-family:'Space Grotesk', sans-serif;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{ font-family:'Space Mono', monospace; }
+  a{ color:inherit; }
+  button{ font-family:inherit; }
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding: 20px 20px 80px;
+  }
+
+  /* ===== Header ===== */
+  header.top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    padding: 18px 0 22px;
+    border-bottom:1px solid var(--line);
+    margin-bottom: 28px;
+    flex-wrap:wrap;
+  }
+  .brand-eyebrow{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--coral);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  header.top h1{
+    font-size: clamp(22px, 3.6vw, 30px);
+    font-weight:700;
+    color:var(--text);
+  }
+  header.top p.sub{
+    margin:6px 0 0;
+    color:var(--text-dim);
+    font-size:14px;
+    max-width:480px;
+  }
+  .top-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .enem-chip{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    padding:10px 16px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--surface);
+    box-shadow:var(--shadow);
+  }
+  .enem-chip .num{
+    font-family:'Space Mono', monospace;
+    font-size:22px;
+    font-weight:700;
+    color:var(--coral);
+    line-height:1;
+  }
+  .enem-chip .lab{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-faint);
+    margin-top:3px;
+  }
+  .theme-btn{
+    width:42px; height:42px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+  }
+  .theme-btn:hover{ border-color:var(--violet); }
+  .theme-btn svg{ width:18px; height:18px; }
+
+  /* ===== Section headers ===== */
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin: 8px 0 16px;
+  }
+  .section-head .idx{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:var(--text-faint);
+    border:1px solid var(--line);
+    padding:2px 7px;
+    border-radius:6px;
+  }
+  .section-head h2{
+    font-size:19px;
+    font-weight:700;
+  }
+
+  /* ===== Weekday tabs (signature: notebook index tabs) ===== */
+  nav.tabs{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding: 0 2px;
+    margin-bottom:0;
+    scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{ display:none; }
+  .tab{
+    position:relative;
+    flex: 1 1 0;
+    min-width:96px;
+    text-align:left;
+    padding: 14px 14px 16px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-bottom:none;
+    border-radius: 10px 10px 0 0;
+    cursor:pointer;
+    color:var(--text-dim);
+    transition: transform .15s ease, background .15s ease, color .15s ease;
+    top:0;
+  }
+  .tab .tab-top{
+    display:block;
+    height:3px;
+    width:26px;
+    border-radius:2px;
+    margin-bottom:10px;
+    background: var(--tab-color, var(--violet));
+    opacity:.55;
+  }
+  .tab .tab-day{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    color:var(--text);
+    display:block;
+  }
+  .tab .tab-meta{
+    display:block;
+    font-size:11px;
+    color:var(--text-faint);
+    margin-top:3px;
+  }
+  .tab .tab-dot{
+    position:absolute;
+    top:12px; right:12px;
+    width:8px; height:8px;
+    border-radius:50%;
+    background: var(--text-faint);
+    opacity:.4;
+  }
+  .tab .tab-dot.partial{ background:var(--amber); opacity:1; }
+  .tab .tab-dot.done{ background:var(--teal); opacity:1; }
+  .tab:hover{ color:var(--text); }
+  .tab.active{
+    background:var(--surface-raised);
+    color:var(--text);
+    top:-2px;
+    box-shadow: 0 -4px 16px -8px rgba(0,0,0,.35);
+  }
+  .tab.active .tab-top{ opacity:1; height:4px; }
+
+  .day-panel{
+    background:var(--surface-raised);
+    border:1px solid var(--line);
+    border-radius: 0 10px 10px 10px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .day-panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:18px;
+    padding-bottom:14px;
+    border-bottom:1px dashed var(--line);
+  }
+  .day-panel-head h3{
+    font-size:18px;
+    font-weight:700;
+  }
+  .day-panel-head .date-lbl{
+    font-size:12.5px;
+    color:var(--text-faint);
+    margin-top:2px;
+  }
+  .day-progress-mini{
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .bar-mini{
+    width:70px; height:6px;
+    border-radius:4px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .bar-mini > span{
+    display:block; height:100%;
+    background:var(--teal);
+    border-radius:4px;
+    transition:width .3s ease;
+  }
+
+  .item{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding: 14px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .item:last-child{ border-bottom:none; }
+  .item input[type="checkbox"]{
+    appearance:none;
+    -webkit-appearance:none;
+    width:22px; height:22px;
+    min-width:22px;
+    border:2px solid var(--text-faint);
+    border-radius:6px;
+    cursor:pointer;
+    margin-top:2px;
+    position:relative;
+    background:transparent;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .item input[type="checkbox"]:checked{
+    background:var(--teal);
+    border-color:var(--teal);
+  }
+  .item input[type="checkbox"]:checked::after{
+    content:"";
+    position:absolute;
+    left:6px; top:2px;
+    width:6px; height:11px;
+    border:solid white;
+    border-width:0 2px 2px 0;
+    transform:rotate(40deg);
+  }
+  .item-body{ flex:1; min-width:0; }
+  .item-top{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .item-subject{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:15px;
+  }
+  .item.checked .item-subject{
+    color:var(--text-faint);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-faint);
+    text-decoration-thickness: 1.5px;
+  }
+  .badge{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-weight:700;
+    padding:2px 7px;
+    border-radius:5px;
+    white-space:nowrap;
+  }
+  .badge.exatas{ background:var(--violet-soft); color:var(--violet); }
+  .badge.humanas{ background:var(--amber-soft); color:var(--amber); }
+  .badge.escrita{ background:var(--coral-soft); color:var(--coral); }
+  .badge.revisao{ background:var(--teal-soft); color:var(--teal); }
+  .item-topic{
+    font-size:13.5px;
+    color:var(--text-dim);
+    margin-top:4px;
+    line-height:1.4;
+  }
+  .item.checked .item-topic{ color:var(--text-faint); }
+  .item-time{
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    color:var(--text-faint);
+    white-space:nowrap;
+    margin-left:auto;
+    padding-left:8px;
+  }
+
+  .day-panel-foot{
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    font-size:12.5px;
+    color:var(--text-faint);
+  }
+  .day-panel-foot .total{
+    font-family:'Space Mono', monospace;
+    color:var(--text-dim);
+  }
+
+  /* ===== Timer ===== */
+  .timer-card{
+    margin-top:44px;
+    background:var(--surface-raised);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding: 26px;
+    box-shadow: var(--shadow);
+    display:flex;
+    gap:32px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .timer-ring-wrap{ position:relative; width:180px; height:180px; flex:none; }
+  .timer-ring-wrap svg{ width:180px; height:180px; transform:rotate(-90deg); }
+  .timer-ring-bg{ fill:none; stroke:var(--line); stroke-width:10; }
+  .timer-ring-fg{ fill:none; stroke:var(--violet); stroke-width:10; stroke-linecap:round; transition: stroke .2s ease; }
+  .timer-ring-fg.warn{ stroke:var(--coral); }
+  .timer-center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .timer-center .clock{
+    font-family:'Space Mono', monospace;
+    font-size:27px;
+    font-weight:700;
+  }
+  .timer-center .clock.warn{ color:var(--coral); }
+  .timer-center .clock-lab{
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin-top:4px;
+  }
+  .timer-info{ flex:1; min-width:220px; }
+  .timer-info h3{ font-size:17px; font-weight:700; margin-bottom:6px; }
+  .timer-info p{
+    font-size:13.5px;
+    color:var(--text-dim);
+    margin:0 0 16px;
+    max-width:420px;
+    line-height:1.5;
+  }
+  .timer-controls{ display:flex; gap:10px; flex-wrap:wrap; }
+  .btn{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:10px 18px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--text);
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .btn:hover{ border-color:var(--violet); }
+  .btn.primary{
+    background:var(--violet);
+    border-color:var(--violet);
+    color:#fff;
+  }
+  .btn.primary:hover{ opacity:.9; }
+  .btn.ghost{ color:var(--text-dim); }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  /* ===== Progress ===== */
+  .progress-section{ margin-top:52px; }
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .stat-card{
+    background:var(--surface-raised);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:18px 16px;
+  }
+  .stat-card .num{
+    font-family:'Space Mono', monospace;
+    font-size:26px;
+    font-weight:700;
+  }
+  .stat-card .lab{
+    font-size:12px;
+    color:var(--text-dim);
+    margin-top:4px;
+  }
+  .stat-card.c-violet .num{ color:var(--violet); }
+  .stat-card.c-amber .num{ color:var(--amber); }
+  .stat-card.c-coral .num{ color:var(--coral); }
+  .stat-card.c-teal .num{ color:var(--teal); }
+
+  .timeline-card{
+    background:var(--surface-raised);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:22px;
+  }
+  .timeline-head{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    color:var(--text-faint);
+    margin-bottom:10px;
+  }
+  .timeline-track{
+    position:relative;
+    height:10px;
+    border-radius:6px;
+    background:var(--line);
+    margin: 8px 0 26px;
+  }
+  .timeline-fill{
+    position:absolute; left:0; top:0; bottom:0;
+    border-radius:6px;
+    background: linear-gradient(90deg, var(--violet), var(--teal));
+  }
+  .timeline-marker{
+    position:absolute;
+    top:-6px;
+    width:2px; height:22px;
+    background:var(--coral);
+  }
+  .timeline-marker .m-lab{
+    position:absolute;
+    top:26px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:10.5px;
+    white-space:nowrap;
+    color:var(--coral);
+    font-weight:600;
+  }
+  .timeline-legend{
+    display:flex;
+    gap:18px;
+    font-size:12px;
+    color:var(--text-dim);
+    flex-wrap:wrap;
+  }
+  .timeline-legend span.dot{
+    display:inline-block; width:8px; height:8px; border-radius:50%;
+    margin-right:5px; vertical-align:middle;
+  }
+
+  footer.foot{
+    margin-top:60px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+    font-size:12px;
+    color:var(--text-faint);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 760px){
+    header.top{ flex-direction:column; }
+    .top-right{ width:100%; justify-content:space-between; }
+    nav.tabs{ gap:4px; }
+    .tab{ min-width:64px; padding:10px 8px 12px; }
+    .tab .tab-day{ font-size:12.5px; }
+    .tab .tab-meta{ display:none; }
+    .day-panel{ padding:16px; }
+    .item{ flex-wrap:wrap; }
+    .item-time{ margin-left:36px; padding-left:0; }
+    .timer-card{ flex-direction:column; align-items:stretch; text-align:center; }
+    .timer-info{ text-align:left; }
+    .stat-grid{ grid-template-columns:repeat(2,1fr); }
+    .timeline-legend{ gap:10px 16px; }
+  }
+  @media (max-width:420px){
+    .stat-grid{ grid-template-columns:1fr 1fr; }
+    .enem-chip .num{ font-size:18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="brand-eyebrow">Rumo ao ENEM 2026 &amp; FUVEST</div>
+      <h1>Cronograma de Estudos</h1>
+      <p class="sub">Segunda a sexta, 3h30 por dia. Sábado e domingo são livres. Base construída agora para também sustentar o ENEM 2027.</p>
+    </div>
+    <div class="top-right">
+      <div class="enem-chip">
+        <span class="num mono" id="enemCountdown">—</span>
+        <span class="lab">dias até o Enem (8 nov)</span>
+      </div>
+      <button class="theme-btn" id="themeToggle" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </button>
+    </div>
+  </header>
+
+  <section aria-labelledby="agenda-heading">
+    <div class="section-head">
+      <span class="idx">01</span>
+      <h2 id="agenda-heading">Agenda da semana</h2>
+    </div>
+
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Dias da semana"></nav>
+    <div class="day-panel" id="dayPanel"></div>
+  </section>
+
+  <section class="timer-card" aria-labelledby="timer-heading">
+    <div class="timer-ring-wrap">
+      <svg viewBox="0 0 180 180">
+        <circle class="timer-ring-bg" cx="90" cy="90" r="80"></circle>
+        <circle class="timer-ring-fg" id="timerRing" cx="90" cy="90" r="80" stroke-dasharray="502.4" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="timer-center">
+        <span class="clock mono" id="timerClock">03:30:00</span>
+        <span class="clock-lab">restantes hoje</span>
+      </div>
+    </div>
+    <div class="timer-info">
+      <h3 id="timer-heading">Cronômetro de estudo — 3h30</h3>
+      <p>Inicie quando começar a estudar e pause nos intervalos. O tempo é salvo automaticamente no seu navegador e reinicia sozinho a cada novo dia.</p>
+      <div class="timer-controls">
+        <button class="btn primary" id="timerStart">Iniciar</button>
+        <button class="btn" id="timerPause" disabled>Pausar</button>
+        <button class="btn ghost" id="timerAdd">+5 min</button>
+        <button class="btn ghost" id="timerReset">Reiniciar</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="progress-section" aria-labelledby="progress-heading">
+    <div class="section-head">
+      <span class="idx">02</span>
+      <h2 id="progress-heading">Progresso geral</h2>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card c-teal">
+        <div class="num mono" id="statDaysDone">0</div>
+        <div class="lab">dias concluídos</div>
+      </div>
+      <div class="stat-card c-violet">
+        <div class="num mono" id="statHours">0h</div>
+        <div class="lab">horas estudadas</div>
+      </div>
+      <div class="stat-card c-amber">
+        <div class="num mono" id="statStreak">0</div>
+        <div class="lab">sequência atual (dias)</div>
+      </div>
+      <div class="stat-card c-coral">
+        <div class="num mono" id="statPercent">0%</div>
+        <div class="lab">do período concluído</div>
+      </div>
+    </div>
+
+    <div class="timeline-card">
+      <div class="timeline-head">
+        <span>1 jul 2026</span>
+        <span>31 dez 2026</span>
+      </div>
+      <div class="timeline-track" id="timelineTrack">
+        <div class="timeline-fill" id="timelineFill"></div>
+      </div>
+      <div class="timeline-legend">
+        <span><span class="dot" style="background:var(--violet)"></span>Progresso estudado</span>
+        <span><span class="dot" style="background:var(--coral)"></span>Enem: 8 e 15 de novembro</span>
+        <span><span class="dot" style="background:var(--teal)"></span>Base para o Enem 2027</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Feito para estudar com foco — Enem e Fuvest 2026, com os olhos no 2027.</span>
+    <span id="todayLabel"></span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+
+  /* ============ DATA ============ */
+  var DAYS = [
+    { key:'seg', label:'Segunda', color:'var(--coral)', theme:'Leitura &amp; Redação',
+      items:[
+        { id:'seg1', subject:'Leitura ativa e interpretação de texto', topic:'Textos jornalísticos e ensaios curtos — grifar teses e argumentos.', minutes:60, badge:'escrita' },
+        { id:'seg2', subject:'Redação dissertativo-argumentativa', topic:'Estrutura: introdução, 2 desenvolvimentos e proposta de intervenção.', minutes:60, badge:'escrita' },
+        { id:'seg3', subject:'Matemática — álgebra e geometria', topic:'Equações, proporção, área e volume — questões estilo Enem/Fuvest.', minutes:90, badge:'exatas' }
+      ]
+    },
+    { key:'ter', label:'Terça', color:'var(--teal)', theme:'Ciências da Natureza',
+      items:[
+        { id:'ter1', subject:'Física', topic:'Mecânica (cinemática, leis de Newton) e termologia.', minutes:70, badge:'exatas' },
+        { id:'ter2', subject:'Química', topic:'Físico-química (estequiometria) e química orgânica básica.', minutes:70, badge:'exatas' },
+        { id:'ter3', subject:'Exercícios Enem/Fuvest de ciências', topic:'Bateria de questões cruzando física, química e biologia.', minutes:70, badge:'revisao' }
+      ]
+    },
+    { key:'qua', label:'Quarta', color:'var(--amber)', theme:'Humanas &amp; Linguagens',
+      items:[
+        { id:'qua1', subject:'História', topic:'Brasil República e processos históricos mundiais recorrentes.', minutes:50, badge:'humanas' },
+        { id:'qua2', subject:'Geografia', topic:'Geopolítica contemporânea, clima e meio ambiente.', minutes:50, badge:'humanas' },
+        { id:'qua3', subject:'Gramática e literatura brasileira', topic:'Funções da linguagem, coesão e movimentos literários (foco Fuvest).', minutes:60, badge:'escrita' },
+        { id:'qua4', subject:'Filosofia e sociologia', topic:'Temas de atualidade e pensadores mais cobrados no Enem.', minutes:50, badge:'humanas' }
+      ]
+    },
+    { key:'qui', label:'Quinta', color:'var(--violet)', theme:'Matemática &amp; Biologia',
+      items:[
+        { id:'qui1', subject:'Matemática — estatística e probabilidade', topic:'Gráficos, médias, análise combinatória e funções.', minutes:90, badge:'exatas' },
+        { id:'qui2', subject:'Biologia', topic:'Citologia, genética e ecologia — bastante cobradas no Enem.', minutes:70, badge:'exatas' },
+        { id:'qui3', subject:'Redação — repertório sociocultural', topic:'Coletar e organizar repertórios para usar na argumentação.', minutes:50, badge:'escrita' }
+      ]
+    },
+    { key:'sex', label:'Sexta', color:'var(--teal)', theme:'Revisão &amp; Simulado',
+      items:[
+        { id:'sex1', subject:'Simulado de questões Enem/Fuvest', topic:'Bloco cronometrado misturando as áreas da semana.', minutes:100, badge:'revisao' },
+        { id:'sex2', subject:'Redação — correção e reescrita', topic:'Revisar a redação da semana e reescrever os pontos fracos.', minutes:50, badge:'escrita' },
+        { id:'sex3', subject:'Revisão semanal', topic:'Resumir erros e conceitos-chave dos 4 dias anteriores.', minutes:60, badge:'revisao' }
+      ]
+    }
+  ];
+
+  var BADGE_LABEL = { exatas:'Exatas', humanas:'Humanas', escrita:'Leitura/Redação', revisao:'Revisão' };
+
+  /* ============ HELPERS ============ */
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+  function isoDate(d){
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function startOfDay(d){ var x = new Date(d); x.setHours(0,0,0,0); return x; }
+  function mondayOf(date){
+    var d = startOfDay(date);
+    var day = d.getDay(); // 0 sun..6 sat
+    var diff = (day === 0 ? -6 : 1 - day);
+    d.setDate(d.getDate() + diff);
+    return d;
+  }
+  function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+  function weekdaysBetween(start, end){
+    var count = 0;
+    var d = startOfDay(start);
+    var endD = startOfDay(end);
+    while (d <= endD){
+      var day = d.getDay();
+      if (day !== 0 && day !== 6) count++;
+      d = addDays(d, 1);
+    }
+    return count;
+  }
+  function totalMinutes(items){
+    return items.reduce(function(sum, it){ return sum + it.minutes; }, 0);
+  }
+  function fmtMin(min){
+    var h = Math.floor(min/60), m = min % 60;
+    if (h === 0) return m + ' min';
+    if (m === 0) return h + 'h';
+    return h + 'h' + pad(m) + 'min';
+  }
+
+  var TODAY = new Date();
+  var CURRENT_MONDAY = mondayOf(TODAY);
+  var PERIOD_START = new Date(2026, 6, 1);   // 1 jul 2026
+  var PERIOD_END   = new Date(2026, 11, 31); // 31 dez 2026
+  var ENEM_DAY1     = new Date(2026, 10, 8); // 8 nov 2026
+  var ENEM_DAY2     = new Date(2026, 10, 15);// 15 nov 2026
+
+  function dateForDayKey(key){
+    var idx = DAYS.findIndex(function(d){ return d.key === key; });
+    return addDays(CURRENT_MONDAY, idx);
+  }
+
+  /* ============ STORAGE ============ */
+  var STORE_KEY = 'estudos_progress_v1';
+  function loadStore(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveStore(store){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
+  }
+  var store = loadStore(); // { "2026-07-01": { "seg1": true, ... } }
+
+  function isChecked(dateIso, itemId){
+    return !!(store[dateIso] && store[dateIso][itemId]);
+  }
+  function setChecked(dateIso, itemId, val){
+    if (!store[dateIso]) store[dateIso] = {};
+    store[dateIso][itemId] = val;
+    saveStore(store);
+  }
+
+  /* ============ THEME ============ */
+  var ICONS = {
+    moon: '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+  };
+  function applyTheme(theme){
+    document.body.setAttribute('data-theme', theme);
+    document.getElementById('themeIcon').innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;
+    try{ localStorage.setItem('estudos_theme', theme); }catch(e){}
+  }
+  var savedTheme = 'dark';
+  try{ savedTheme = localStorage.getItem('estudos_theme') || 'dark'; }catch(e){}
+  applyTheme(savedTheme);
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    var cur = document.body.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ============ TABS + DAY PANEL ============ */
+  var tabsEl = document.getElementById('tabs');
+  var panelEl = document.getElementById('dayPanel');
+  var activeKey = 'seg';
+  // default to today's weekday if it's within Mon-Fri
+  var todayIdx = TODAY.getDay(); // 1..5 = Mon..Fri
+  if (todayIdx >= 1 && todayIdx <= 5){ activeKey = DAYS[todayIdx-1].key; }
+
+  function dayStatus(day){
+    var dateIso = isoDate(dateForDayKey(day.key));
+    var checkedCount = day.items.filter(function(it){ return isChecked(dateIso, it.id); }).length;
+    return { checkedCount:checkedCount, total:day.items.length, dateIso:dateIso };
+  }
+
+  function renderTabs(){
+    tabsEl.innerHTML = '';
+    DAYS.forEach(function(day){
+      var st = dayStatus(day);
+      var dotClass = st.checkedCount === 0 ? '' : (st.checkedCount === st.total ? 'done' : 'partial');
+      var btn = document.createElement('button');
+      btn.className = 'tab' + (day.key === activeKey ? ' active' : '');
+      btn.style.setProperty('--tab-color', day.color);
+      btn.setAttribute('role','tab');
+      btn.setAttribute('aria-selected', day.key === activeKey ? 'true' : 'false');
+      btn.innerHTML =
+        '<span class="tab-top"></span>' +
+        '<span class="tab-day">' + day.label + '</span>' +
+        '<span class="tab-meta">' + fmtMin(totalMinutes(day.items)) + '</span>' +
+        '<span class="tab-dot ' + dotClass + '"></span>';
+      btn.addEventListener('click', function(){
+        activeKey = day.key;
+        renderTabs();
+        renderPanel();
+      });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function renderPanel(){
+    var day = DAYS.find(function(d){ return d.key === activeKey; });
+    var st = dayStatus(day);
+    var dateObj = dateForDayKey(day.key);
+    var dateLbl = dateObj.toLocaleDateString('pt-BR', { day:'2-digit', month:'long' });
+
+    var html = '';
+    html += '<div class="day-panel-head">';
+    html += '<div><h3>' + day.label + ' — ' + day.theme + '</h3>';
+    html += '<div class="date-lbl">' + dateLbl + '</div></div>';
+    html += '<div class="day-progress-mini">' + st.checkedCount + '/' + st.total +
+            ' <div class="bar-mini"><span style="width:' + (st.total? (st.checkedCount/st.total*100):0) + '%"></span></div></div>';
+    html += '</div>';
+
+    day.items.forEach(function(it){
+      var checked = isChecked(st.dateIso, it.id);
+      html += '<div class="item ' + (checked ? 'checked' : '') + '">';
+      html += '<input type="checkbox" data-item="' + it.id + '" ' + (checked ? 'checked' : '') + ' aria-label="' + it.subject + '">';
+      html += '<div class="item-body">';
+      html += '<div class="item-top">';
+      html += '<span class="item-subject">' + it.subject + '</span>';
+      html += '<span class="badge ' + it.badge + '">' + BADGE_LABEL[it.badge] + '</span>';
+      html += '</div>';
+      html += '<div class="item-topic">' + it.topic + '</div>';
+      html += '</div>';
+      html += '<div class="item-time">' + fmtMin(it.minutes) + '</div>';
+      html += '</div>';
+    });
+
+    html += '<div class="day-panel-foot">';
+    html += '<span>Tempo total planejado</span>';
+    html += '<span class="total">' + fmtMin(totalMinutes(day.items)) + ' de 3h30</span>';
+    html += '</div>';
+
+    panelEl.innerHTML = html;
+
+    panelEl.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
+      cb.addEventListener('change', function(){
+        setChecked(st.dateIso, cb.getAttribute('data-item'), cb.checked);
+        renderTabs();
+        renderPanel();
+        renderProgress();
+      });
+    });
+  }
+
+  /* ============ TIMER ============ */
+  var TOTAL_SECONDS = 3.5 * 3600; // 12600
+  var TIMER_KEY = 'estudos_timer_v1';
+  function loadTimer(){
+    try{
+      var raw = JSON.parse(localStorage.getItem(TIMER_KEY) || 'null');
+      var today = isoDate(TODAY);
+      if (!raw || raw.date !== today){
+        return { date: today, remaining: TOTAL_SECONDS, running:false, lastTs:null };
+      }
+      var remaining = raw.remaining;
+      if (raw.running && raw.lastTs){
+        var elapsed = Math.floor((Date.now() - raw.lastTs)/1000);
+        remaining = Math.max(0, remaining - elapsed);
+      }
+      return { date: today, remaining: remaining, running: raw.running && remaining > 0, lastTs: Date.now() };
+    }catch(e){
+      return { date: isoDate(TODAY), remaining: TOTAL_SECONDS, running:false, lastTs:null };
+    }
+  }
+  function saveTimer(){
+    try{ localStorage.setItem(TIMER_KEY, JSON.stringify(timerState)); }catch(e){}
+  }
+  var timerState = loadTimer();
+  var timerInterval = null;
+
+  var clockEl = document.getElementById('timerClock');
+  var ringEl = document.getElementById('timerRing');
+  var startBtn = document.getElementById('timerStart');
+  var pauseBtn = document.getElementById('timerPause');
+  var addBtn = document.getElementById('timerAdd');
+  var resetBtn = document.getElementById('timerReset');
+  var RING_CIRC = 2 * Math.PI * 80;
+
+  function renderTimer(){
+    var s = timerState.remaining;
+    var h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    clockEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(sec);
+    var frac = s / TOTAL_SECONDS;
+    ringEl.setAttribute('stroke-dasharray', RING_CIRC);
+    ringEl.setAttribute('stroke-dashoffset', RING_CIRC * (1 - frac));
+    var warn = s <= 300 && s > 0;
+    clockEl.classList.toggle('warn', warn);
+    ringEl.classList.toggle('warn', warn);
+    startBtn.disabled = timerState.running || s === 0;
+    pauseBtn.disabled = !timerState.running;
+  }
+
+  function tick(){
+    if (!timerState.running) return;
+    timerState.remaining = Math.max(0, timerState.remaining - 1);
+    timerState.lastTs = Date.now();
+    if (timerState.remaining === 0){
+      timerState.running = false;
+      clearInterval(timerInterval);
+    }
+    saveTimer();
+    renderTimer();
+  }
+
+  startBtn.addEventListener('click', function(){
+    if (timerState.remaining === 0) return;
+    timerState.running = true;
+    timerState.lastTs = Date.now();
+    saveTimer();
+    renderTimer();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(tick, 1000);
+  });
+  pauseBtn.addEventListener('click', function(){
+    timerState.running = false;
+    saveTimer();
+    renderTimer();
+    clearInterval(timerInterval);
+  });
+  addBtn.addEventListener('click', function(){
+    timerState.remaining = Math.min(TOTAL_SECONDS + 1800, timerState.remaining + 300);
+    saveTimer();
+    renderTimer();
+  });
+  resetBtn.addEventListener('click', function(){
+    timerState.running = false;
+    timerState.remaining = TOTAL_SECONDS;
+    timerState.lastTs = null;
+    clearInterval(timerInterval);
+    saveTimer();
+    renderTimer();
+  });
+
+  renderTimer();
+  if (timerState.running){
+    timerInterval = setInterval(tick, 1000);
+  }
+
+  /* ============ PROGRESS ============ */
+  function renderProgress(){
+    // days done / hours studied / streak — scan every date key ever stored
+    var daysDone = 0;
+    var minutesStudied = 0;
+    var dateKeys = Object.keys(store);
+
+    dateKeys.forEach(function(dateIso){
+      var dObj = new Date(dateIso + 'T00:00:00');
+      var wd = dObj.getDay();
+      if (wd === 0 || wd === 6) return;
+      var dayTemplate = DAYS[wd - 1]; // Mon=1 -> DAYS[0]
+      var checkedItems = store[dateIso];
+      var checkedCount = 0;
+      dayTemplate.items.forEach(function(it){
+        if (checkedItems[it.id]){
+          checkedCount++;
+          minutesStudied += it.minutes;
+        }
+      });
+      if (checkedCount === dayTemplate.items.length && checkedCount > 0) daysDone++;
+    });
+
+    // streak: walk backward from today through weekdays only
+    var streak = 0;
+    var cursor = startOfDay(TODAY);
+    // if today is weekend, step back to Friday first
+    while (cursor.getDay() === 0 || cursor.getDay() === 6){ cursor = addDays(cursor, -1); }
+    while (true){
+      var iso = isoDate(cursor);
+      var wd = cursor.getDay();
+      if (wd === 0 || wd === 6){ cursor = addDays(cursor, -1); continue; }
+      var template = DAYS[wd-1];
+      var checkedItems = store[iso];
+      var anyChecked = checkedItems && template.items.some(function(it){ return checkedItems[it.id]; });
+      if (anyChecked){
+        streak++;
+        cursor = addDays(cursor, -1);
+      } else {
+        break;
+      }
+    }
+
+    var totalWeekdaysPeriod = weekdaysBetween(PERIOD_START, PERIOD_END);
+    var percent = totalWeekdaysPeriod > 0 ? Math.round((daysDone / totalWeekdaysPeriod) * 100) : 0;
+    var hours = Math.round((minutesStudied/60) * 10) / 10;
+
+    document.getElementById('statDaysDone').textContent = daysDone;
+    document.getElementById('statHours').textContent = (hours % 1 === 0 ? hours : hours.toFixed(1)) + 'h';
+    document.getElementById('statStreak').textContent = streak;
+    document.getElementById('statPercent').textContent = percent + '%';
+
+    // timeline
+    var totalSpan = PERIOD_END - PERIOD_START;
+    var todayPos = Math.max(0, Math.min(1, (startOfDay(TODAY) - PERIOD_START) / totalSpan));
+    var enemPos = (ENEM_DAY1 - PERIOD_START) / totalSpan;
+
+    document.getElementById('timelineFill').style.width = (todayPos * 100) + '%';
+
+    var track = document.getElementById('timelineTrack');
+    var oldMarker = track.querySelector('.timeline-marker');
+    if (oldMarker) oldMarker.remove();
+    var marker = document.createElement('div');
+    marker.className = 'timeline-marker';
+    marker.style.left = (enemPos * 100) + '%';
+    marker.innerHTML = '<span class="m-lab">Enem</span>';
+    track.appendChild(marker);
+
+    // enem countdown chip
+    var daysToEnem = Math.ceil((ENEM_DAY1 - startOfDay(TODAY)) / 86400000);
+    document.getElementById('enemCountdown').textContent = daysToEnem >= 0 ? daysToEnem : 0;
+  }
+
+  /* ============ INIT ============ */
+  renderTabs();
+  renderPanel();
+  renderProgress();
+
+  document.getElementById('todayLabel').textContent =
+    'Hoje: ' + TODAY.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+
+})();
+</script>
+</body>
+</html>
