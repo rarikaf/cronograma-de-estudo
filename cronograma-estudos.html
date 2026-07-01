@@ -163,6 +163,44 @@
     font-weight:700;
   }
 
+  /* ===== Week picker ===== */
+  .week-picker{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+    padding:14px 16px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+  }
+  .week-picker label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-faint);
+    font-weight:700;
+  }
+  .week-picker select{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:8px 12px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--surface-raised);
+    color:var(--text);
+    cursor:pointer;
+  }
+  .week-picker select:focus-visible{ outline:2px solid var(--violet); outline-offset:2px; }
+  .week-picker .week-range{
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    color:var(--text-dim);
+    margin-left:auto;
+  }
+
   /* ===== Weekday tabs (signature: notebook index tabs) ===== */
   nav.tabs{
     display:flex;
@@ -569,7 +607,7 @@
     <div>
       <div class="brand-eyebrow">Rumo ao ENEM 2026 &amp; FUVEST</div>
       <h1>Cronograma de Estudos</h1>
-      <p class="sub">Segunda a sexta, 3h30 por dia. Sábado e domingo são livres. Base construída agora para também sustentar o ENEM 2027.</p>
+      <p class="sub">Programa de 20 semanas, segunda a sexta, 3h30 por dia. Sábado e domingo são livres. Base construída agora para também sustentar o ENEM 2027.</p>
     </div>
     <div class="top-right">
       <div class="enem-chip">
@@ -586,6 +624,12 @@
     <div class="section-head">
       <span class="idx">01</span>
       <h2 id="agenda-heading">Agenda da semana</h2>
+    </div>
+
+    <div class="week-picker">
+      <label for="weekSelect">Semana do cronograma</label>
+      <select id="weekSelect" aria-label="Selecionar semana do cronograma"></select>
+      <span class="week-range mono" id="weekRange"></span>
     </div>
 
     <nav class="tabs" id="tabs" role="tablist" aria-label="Dias da semana"></nav>
@@ -642,8 +686,8 @@
 
     <div class="timeline-card">
       <div class="timeline-head">
-        <span>1 jul 2026</span>
-        <span>31 dez 2026</span>
+        <span id="timelineStartLbl">—</span>
+        <span id="timelineEndLbl">—</span>
       </div>
       <div class="timeline-track" id="timelineTrack">
         <div class="timeline-fill" id="timelineFill"></div>
@@ -651,7 +695,6 @@
       <div class="timeline-legend">
         <span><span class="dot" style="background:var(--violet)"></span>Progresso estudado</span>
         <span><span class="dot" style="background:var(--coral)"></span>Enem: 8 e 15 de novembro</span>
-        <span><span class="dot" style="background:var(--teal)"></span>Base para o Enem 2027</span>
       </div>
     </div>
   </section>
@@ -667,44 +710,94 @@
 (function(){
 
   /* ============ DATA ============ */
-  var DAYS = [
-    { key:'seg', label:'Segunda', color:'var(--coral)', theme:'Leitura &amp; Redação',
+  var SUBJECT_LABEL = {
+    mat:'Matemática', fis:'Física', qim:'Química',
+    bio:'Biologia', hum:'Humanas', lin:'Linguagens', rev:'Revisão semanal'
+  };
+
+  // Estrutura fixa da semana: mesmos horários e mesma carga (3h30/dia) toda semana.
+  // Só o conteúdo (texto do tópico) muda conforme a semana selecionada.
+  var WEEKDAY_SKELETON = [
+    { key:'seg', label:'Segunda', color:'var(--violet)', theme:'Matemática',
       items:[
-        { id:'seg1', subject:'Leitura ativa e interpretação de texto', topic:'Textos jornalísticos e ensaios curtos — grifar teses e argumentos.', minutes:60, badge:'escrita' },
-        { id:'seg2', subject:'Redação dissertativo-argumentativa', topic:'Estrutura: introdução, 2 desenvolvimentos e proposta de intervenção.', minutes:60, badge:'escrita' },
-        { id:'seg3', subject:'Matemática — álgebra e geometria', topic:'Equações, proporção, área e volume — questões estilo Enem/Fuvest.', minutes:90, badge:'exatas' }
+        { id:'mat1', subj:'mat', sub:'Teoria e conceitos', minutes:120, badge:'exatas' },
+        { id:'mat2', subj:'mat', sub:'Exercícios Enem/Fuvest', minutes:90, badge:'revisao', generic:true }
       ]
     },
-    { key:'ter', label:'Terça', color:'var(--teal)', theme:'Ciências da Natureza',
+    { key:'ter', label:'Terça', color:'var(--teal)', theme:'Física',
       items:[
-        { id:'ter1', subject:'Física', topic:'Mecânica (cinemática, leis de Newton) e termologia.', minutes:70, badge:'exatas' },
-        { id:'ter2', subject:'Química', topic:'Físico-química (estequiometria) e química orgânica básica.', minutes:70, badge:'exatas' },
-        { id:'ter3', subject:'Exercícios Enem/Fuvest de ciências', topic:'Bateria de questões cruzando física, química e biologia.', minutes:70, badge:'revisao' }
+        { id:'fis1', subj:'fis', sub:'Teoria e conceitos', minutes:130, badge:'exatas' },
+        { id:'fis2', subj:'fis', sub:'Exercícios Enem/Fuvest', minutes:80, badge:'revisao', generic:true }
       ]
     },
-    { key:'qua', label:'Quarta', color:'var(--amber)', theme:'Humanas &amp; Linguagens',
+    { key:'qua', label:'Quarta', color:'var(--amber)', theme:'Química',
       items:[
-        { id:'qua1', subject:'História', topic:'Brasil República e processos históricos mundiais recorrentes.', minutes:50, badge:'humanas' },
-        { id:'qua2', subject:'Geografia', topic:'Geopolítica contemporânea, clima e meio ambiente.', minutes:50, badge:'humanas' },
-        { id:'qua3', subject:'Gramática e literatura brasileira', topic:'Funções da linguagem, coesão e movimentos literários (foco Fuvest).', minutes:60, badge:'escrita' },
-        { id:'qua4', subject:'Filosofia e sociologia', topic:'Temas de atualidade e pensadores mais cobrados no Enem.', minutes:50, badge:'humanas' }
+        { id:'qim1', subj:'qim', sub:'Teoria e conceitos', minutes:130, badge:'exatas' },
+        { id:'qim2', subj:'qim', sub:'Exercícios Enem/Fuvest', minutes:80, badge:'revisao', generic:true }
       ]
     },
-    { key:'qui', label:'Quinta', color:'var(--violet)', theme:'Matemática &amp; Biologia',
+    { key:'qui', label:'Quinta', color:'var(--coral)', theme:'Biologia &amp; Humanas',
       items:[
-        { id:'qui1', subject:'Matemática — estatística e probabilidade', topic:'Gráficos, médias, análise combinatória e funções.', minutes:90, badge:'exatas' },
-        { id:'qui2', subject:'Biologia', topic:'Citologia, genética e ecologia — bastante cobradas no Enem.', minutes:70, badge:'exatas' },
-        { id:'qui3', subject:'Redação — repertório sociocultural', topic:'Coletar e organizar repertórios para usar na argumentação.', minutes:50, badge:'escrita' }
+        { id:'bio1', subj:'bio', minutes:110, badge:'exatas' },
+        { id:'hum1', subj:'hum', minutes:100, badge:'humanas' }
       ]
     },
-    { key:'sex', label:'Sexta', color:'var(--teal)', theme:'Revisão &amp; Simulado',
+    { key:'sex', label:'Sexta', color:'var(--teal)', theme:'Linguagens &amp; Revisão',
       items:[
-        { id:'sex1', subject:'Simulado de questões Enem/Fuvest', topic:'Bloco cronometrado misturando as áreas da semana.', minutes:100, badge:'revisao' },
-        { id:'sex2', subject:'Redação — correção e reescrita', topic:'Revisar a redação da semana e reescrever os pontos fracos.', minutes:50, badge:'escrita' },
-        { id:'sex3', subject:'Revisão semanal', topic:'Resumir erros e conceitos-chave dos 4 dias anteriores.', minutes:60, badge:'revisao' }
+        { id:'lin1', subj:'lin', minutes:140, badge:'escrita' },
+        { id:'rev1', subj:'rev', minutes:70, badge:'revisao', fixed:true }
       ]
     }
   ];
+
+  // Banco de conteúdo das 20 semanas — Enem + aprofundamento Fuvest.
+  var WEEKS_DATA = [
+    { mat:'Razão, Proporção e Escala', fis:'Cinemática Escalar e Vetorial', qim:'Atomística e Tabela Periódica', bio:'Bioquímica Celular: Água, Sais e Carboidratos', hum:'Feudalismo e Transição para o Capitalismo', lin:'Funções da Linguagem e Estrutura da Redação' },
+    { mat:'Porcentagem e Juros Simples/Compostos', fis:'Movimento Uniforme e Uniformemente Variado', qim:'Ligações Químicas e Geometria Molecular', bio:'Citologia: Membrana Plasmática e Transportes', hum:'Brasil Colônia: Economia Açucareira', lin:'Figuras de Linguagem e Análise do Tema da Redação' },
+    { mat:'Equações e Funções de 1º Grau', fis:'Movimento Circular e Lançamentos', qim:'Funções Inorgânicas: Ácidos e Bases', bio:'Organelas Celulares e Citoplasma', hum:'Brasil Colônia: Escravidão e Expansão Territorial', lin:'Vanguardas Europeias e Projeto de Texto' },
+    { mat:'Função de 2º Grau (Quadrática)', fis:'Leis de Newton e Suas Aplicações', qim:'Funções Inorgânicas: Sais e Óxidos', bio:'Respiração Celular e Fermentação', hum:'Absolutismo e Iluminismo', lin:'Modernismo no Brasil: 1ª Geração e Introdução Perfeita' },
+    { mat:'Estatística: Média, Mediana e Moda', fis:'Força de Atrito e Movimento Curvilíneo', qim:'Reações Químicas e Balanceamento', bio:'Fotossíntese e Quimiossíntese', hum:'Revolução Industrial e Seus Impactos', lin:'Modernismo no Brasil: 2ª Geração e Repertório Coringa' },
+    { mat:'Geometria Plana: Triângulos e Quadriláteros', fis:'Trabalho e Energia Mecânica', qim:'Grandezas Químicas: Mol e Massa Molar', bio:'Divisão Celular: Mitose e Meiose', hum:'Independência do Brasil e Primeiro Reinado', lin:'Gêneros Textuais e Desenvolvimento na Redação' },
+    { mat:'Geometria Plana: Áreas de Figuras Planas e Círculo', fis:'Conservação da Energia e Sistemas Isolados', qim:'Estequiometria Básica e Casos Simples', bio:'Ácidos Nucleicos e Síntese Proteica', hum:'Brasil Império: Período Regencial e Segundo Reinado', lin:'Variação Linguística e Estrutura dos Argumentos' },
+    { mat:'Análise Combinatória: Princípio Multiplicativo e Arranjo', fis:'Quantidade de Movimento e Impulso', qim:'Estequiometria Avançada: Pureza e Rendimento', bio:'Introdução à Genética: Leis de Mendel', hum:'Revolução Francesa e Era Napoleônica', lin:'Arcadismo e Romantismo e Coesão Textual' },
+    { mat:'Análise Combinatória: Combinação e Permutação', fis:'Estática de Corpos Rígidos e Alavancas', qim:'Sistemas, Misturas e Métodos de Separação', bio:'Genética: Polialelia e Sistema ABO', hum:'Geografia Física: Relevo e Solos', lin:'Realismo e Naturalismo e Proposta de Intervenção' },
+    { mat:'Probabilidade Simples e Eventos Independentes', fis:'Gravitação Universal e Leis de Kepler', qim:'Soluções: Concentração Comum e Molaridade', bio:'Biotecnologia: DNA Recombinante e Clonagem', hum:'Geografia Física: Clima e Biomas do Brasil', lin:'Parnasianismo e Simbolismo e Detalhamento do Enem' },
+    { mat:'Progressão Aritmética (PA)', fis:'Hidrostática: Densidade e Pressão', qim:'Propriedades Coligativas', bio:'Evolução: Lamarckismo, Darwinismo e Neodarwinismo', hum:'República Velha: Coronelismo e Café com Leite', lin:'Intertextualidade e Revisão de Redação' },
+    { mat:'Progressão Geométrica (PG)', fis:'Hidrostática: Teorema de Pascal e Empuxo', qim:'Termoquímica: Entalpia e Lei de Hess', bio:'Ecologia: Cadeias Alimentares e Ciclos Biogeoquímicos', hum:'Primeira Guerra Mundial e Revolução Russa', lin:'Estratégias de Leitura e Interpretação de Imagens' },
+    { mat:'Função Exponencial e Introdução a Logaritmos', fis:'Termometria e Calorimetria', qim:'Cinética Química: Velocidade das Reações', bio:'Ecologia: Relações Ecológicas', hum:'Era Vargas: Direitos Trabalhistas e Estado Novo', lin:'Análise de Obras Obrigatórias da Fuvest' },
+    { mat:'Logaritmos e Suas Propriedades', fis:'Termodinâmica: Gases Perfeitos e Leis', qim:'Equilíbrio Químico e Princípio de Le Chatelier', bio:'Ecologia: Dinâmica de Populações e Sucessão', hum:'Crise de 1929 e Ascensão do Fascismo/Nazismo', lin:'Denotação e Conotação e Textos Jornalísticos' },
+    { mat:'Trigonometria no Triângulo Retângulo e Ciclo', fis:'Óptica Geométrica: Reflexão e Espelhos', qim:'Equilíbrio Iônico: pH e pOH', bio:'Ecologia: Impactos Ambientais e Poluição', hum:'Segunda Guerra Mundial e Guerra Fria', lin:'Simulado de Redação Fuvest' },
+    { mat:'Geometria Espacial: Prismas e Cilindros', fis:'Óptica Geométrica: Refração e Lentes', qim:'Introdução à Química Orgânica e Cadeias', bio:'Fisiologia: Sistemas Digestório e Cardiovascular', hum:'Brasil: Ditadura Militar', lin:'Literatura Contemporânea e Poesia' },
+    { mat:'Geometria Espacial: Pirâmides, Cones e Esferas', fis:'Ondulatória: Características e Equação Fundamental', qim:'Funções Orgânicas Oxigenadas', bio:'Fisiologia: Sistemas Excretor, Endócrino e Nervoso', hum:'Geopolítica Atual e Globalização', lin:'Ambiguidade e Semântica' },
+    { mat:'Matrizes e Sistemas Lineares', fis:'Ondulatória: Fenômenos Ondulatórios', qim:'Funções Orgânicas Nitrogenadas', bio:'Reinos dos Seres Vivos: Bactérias, Fungos e Protozoários', hum:'Urbanização e Industrialização Brasileira', lin:'Simulado de Linguagens Enem' },
+    { mat:'Geometria Analítica: Ponto e Reta', fis:'Eletrostática e Carga Elétrica', qim:'Isomeria Plana e Espacial', bio:'Reino Plantae: Briófitas, Pteridófitas, Gimnospermas e Angiospermas', hum:'Problemas Ambientais Urbanos e Agrários', lin:'Revisão Geral de Literatura' },
+    { mat:'Geometria Analítica: Circunferência', fis:'Eletrodinâmica: Corrente, Resistores e Leis de Ohm', qim:'Reações Orgânicas de Oxidação e Esterificação', bio:'Reino Animalia: Invertebrados e Vertebrados', hum:'Nova República e Constituição de 1988', lin:'Estratégias de Prova e Controle de Tempo' }
+  ];
+  var TOTAL_WEEKS = WEEKS_DATA.length; // 20
+
+  function skeletonFor(dayKey){
+    return WEEKDAY_SKELETON.find(function(d){ return d.key === dayKey; });
+  }
+
+  // Monta os itens de um dia específico cruzando o esqueleto fixo com o
+  // conteúdo daquela semana (weekIdx é 1-based: 1 a 20).
+  function buildDayItems(weekIdx, dayKey){
+    var skeleton = skeletonFor(dayKey).items;
+    var week = WEEKS_DATA[weekIdx - 1];
+    return skeleton.map(function(sk){
+      var subjLabel = SUBJECT_LABEL[sk.subj];
+      var topicText;
+      if (sk.fixed){
+        topicText = 'Revisar os principais pontos de matemática, física, química, biologia, humanas e linguagens estudados nesta semana.';
+      } else if (sk.generic){
+        topicText = 'Exercícios e questões estilo Enem/Fuvest sobre "' + week[sk.subj] + '".';
+      } else {
+        topicText = week[sk.subj];
+      }
+      var subjectDisplay = subjLabel + (sk.sub ? ' — ' + sk.sub : '');
+      return { id: sk.id, subject: subjectDisplay, topic: topicText, minutes: sk.minutes, badge: sk.badge };
+    });
+  }
 
   var BADGE_LABEL = { exatas:'Exatas', humanas:'Humanas', escrita:'Leitura/Redação', revisao:'Revisão' };
 
@@ -745,15 +838,25 @@
 
   var TODAY = new Date();
   var CURRENT_MONDAY = mondayOf(TODAY);
-  var PERIOD_START = new Date(2026, 6, 1);   // 1 jul 2026
-  var PERIOD_END   = new Date(2026, 11, 31); // 31 dez 2026
+  var WEEK1_MONDAY = new Date(2026, 5, 29);  // segunda da semana 1 (semana de 1º jul 2026)
+  var PERIOD_START = WEEK1_MONDAY;
+  var PERIOD_END   = addDays(WEEK1_MONDAY, (20 - 1) * 7 + 4); // sexta da semana 20
   var ENEM_DAY1     = new Date(2026, 10, 8); // 8 nov 2026
   var ENEM_DAY2     = new Date(2026, 10, 15);// 15 nov 2026
 
-  function dateForDayKey(key){
-    var idx = DAYS.findIndex(function(d){ return d.key === key; });
-    return addDays(CURRENT_MONDAY, idx);
+  function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+  function mondayOfWeek(weekIdx){ return addDays(WEEK1_MONDAY, (weekIdx - 1) * 7); }
+  function dateForDayKey(weekIdx, dayKey){
+    var idx = WEEKDAY_SKELETON.findIndex(function(d){ return d.key === dayKey; });
+    return addDays(mondayOfWeek(weekIdx), idx);
   }
+
+  var rawWeekIdx = Math.floor((mondayOf(TODAY) - WEEK1_MONDAY) / (7 * 86400000)) + 1;
+  var selectedWeek = clamp(rawWeekIdx, 1, TOTAL_WEEKS);
+  try{
+    var savedWeek = parseInt(localStorage.getItem('estudos_week_v1'), 10);
+    if (savedWeek >= 1 && savedWeek <= TOTAL_WEEKS) selectedWeek = savedWeek;
+  }catch(e){}
 
   /* ============ STORAGE ============ */
   var STORE_KEY = 'estudos_progress_v1';
@@ -798,20 +901,45 @@
   /* ============ TABS + DAY PANEL ============ */
   var tabsEl = document.getElementById('tabs');
   var panelEl = document.getElementById('dayPanel');
+  var weekSelectEl = document.getElementById('weekSelect');
+  var weekRangeEl = document.getElementById('weekRange');
   var activeKey = 'seg';
   // default to today's weekday if it's within Mon-Fri
   var todayIdx = TODAY.getDay(); // 1..5 = Mon..Fri
-  if (todayIdx >= 1 && todayIdx <= 5){ activeKey = DAYS[todayIdx-1].key; }
+  if (todayIdx >= 1 && todayIdx <= 5){ activeKey = WEEKDAY_SKELETON[todayIdx-1].key; }
+
+  for (var w = 1; w <= TOTAL_WEEKS; w++){
+    var opt = document.createElement('option');
+    opt.value = w;
+    opt.textContent = 'Semana ' + w;
+    weekSelectEl.appendChild(opt);
+  }
+  weekSelectEl.value = selectedWeek;
+  weekSelectEl.addEventListener('change', function(){
+    selectedWeek = clamp(parseInt(weekSelectEl.value, 10) || 1, 1, TOTAL_WEEKS);
+    try{ localStorage.setItem('estudos_week_v1', selectedWeek); }catch(e){}
+    renderTabs();
+    renderPanel();
+    renderWeekRange();
+  });
+
+  function renderWeekRange(){
+    var monday = mondayOfWeek(selectedWeek);
+    var friday = addDays(monday, 4);
+    weekRangeEl.textContent = monday.toLocaleDateString('pt-BR', { day:'2-digit', month:'short' }) +
+      ' – ' + friday.toLocaleDateString('pt-BR', { day:'2-digit', month:'short' });
+  }
 
   function dayStatus(day){
-    var dateIso = isoDate(dateForDayKey(day.key));
-    var checkedCount = day.items.filter(function(it){ return isChecked(dateIso, it.id); }).length;
-    return { checkedCount:checkedCount, total:day.items.length, dateIso:dateIso };
+    var dateIso = isoDate(dateForDayKey(selectedWeek, day.key));
+    var items = buildDayItems(selectedWeek, day.key);
+    var checkedCount = items.filter(function(it){ return isChecked(dateIso, it.id); }).length;
+    return { checkedCount:checkedCount, total:items.length, dateIso:dateIso, items:items };
   }
 
   function renderTabs(){
     tabsEl.innerHTML = '';
-    DAYS.forEach(function(day){
+    WEEKDAY_SKELETON.forEach(function(day){
       var st = dayStatus(day);
       var dotClass = st.checkedCount === 0 ? '' : (st.checkedCount === st.total ? 'done' : 'partial');
       var btn = document.createElement('button');
@@ -822,7 +950,7 @@
       btn.innerHTML =
         '<span class="tab-top"></span>' +
         '<span class="tab-day">' + day.label + '</span>' +
-        '<span class="tab-meta">' + fmtMin(totalMinutes(day.items)) + '</span>' +
+        '<span class="tab-meta">' + fmtMin(totalMinutes(st.items)) + '</span>' +
         '<span class="tab-dot ' + dotClass + '"></span>';
       btn.addEventListener('click', function(){
         activeKey = day.key;
@@ -834,20 +962,20 @@
   }
 
   function renderPanel(){
-    var day = DAYS.find(function(d){ return d.key === activeKey; });
+    var day = skeletonFor(activeKey);
     var st = dayStatus(day);
-    var dateObj = dateForDayKey(day.key);
+    var dateObj = dateForDayKey(selectedWeek, day.key);
     var dateLbl = dateObj.toLocaleDateString('pt-BR', { day:'2-digit', month:'long' });
 
     var html = '';
     html += '<div class="day-panel-head">';
     html += '<div><h3>' + day.label + ' — ' + day.theme + '</h3>';
-    html += '<div class="date-lbl">' + dateLbl + '</div></div>';
+    html += '<div class="date-lbl">Semana ' + selectedWeek + ' · ' + dateLbl + '</div></div>';
     html += '<div class="day-progress-mini">' + st.checkedCount + '/' + st.total +
             ' <div class="bar-mini"><span style="width:' + (st.total? (st.checkedCount/st.total*100):0) + '%"></span></div></div>';
     html += '</div>';
 
-    day.items.forEach(function(it){
+    st.items.forEach(function(it){
       var checked = isChecked(st.dateIso, it.id);
       html += '<div class="item ' + (checked ? 'checked' : '') + '">';
       html += '<input type="checkbox" data-item="' + it.id + '" ' + (checked ? 'checked' : '') + ' aria-label="' + it.subject + '">';
@@ -864,7 +992,7 @@
 
     html += '<div class="day-panel-foot">';
     html += '<span>Tempo total planejado</span>';
-    html += '<span class="total">' + fmtMin(totalMinutes(day.items)) + ' de 3h30</span>';
+    html += '<span class="total">' + fmtMin(totalMinutes(st.items)) + ' de 3h30</span>';
     html += '</div>';
 
     panelEl.innerHTML = html;
@@ -984,7 +1112,7 @@
       var dObj = new Date(dateIso + 'T00:00:00');
       var wd = dObj.getDay();
       if (wd === 0 || wd === 6) return;
-      var dayTemplate = DAYS[wd - 1]; // Mon=1 -> DAYS[0]
+      var dayTemplate = WEEKDAY_SKELETON[wd - 1]; // Mon=1 -> WEEKDAY_SKELETON[0]
       var checkedItems = store[dateIso];
       var checkedCount = 0;
       dayTemplate.items.forEach(function(it){
@@ -1005,7 +1133,7 @@
       var iso = isoDate(cursor);
       var wd = cursor.getDay();
       if (wd === 0 || wd === 6){ cursor = addDays(cursor, -1); continue; }
-      var template = DAYS[wd-1];
+      var template = WEEKDAY_SKELETON[wd-1];
       var checkedItems = store[iso];
       var anyChecked = checkedItems && template.items.some(function(it){ return checkedItems[it.id]; });
       if (anyChecked){
@@ -1031,6 +1159,10 @@
     var enemPos = (ENEM_DAY1 - PERIOD_START) / totalSpan;
 
     document.getElementById('timelineFill').style.width = (todayPos * 100) + '%';
+    document.getElementById('timelineStartLbl').textContent =
+      PERIOD_START.toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
+    document.getElementById('timelineEndLbl').textContent =
+      PERIOD_END.toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
 
     var track = document.getElementById('timelineTrack');
     var oldMarker = track.querySelector('.timeline-marker');
@@ -1047,6 +1179,7 @@
   }
 
   /* ============ INIT ============ */
+  renderWeekRange();
   renderTabs();
   renderPanel();
   renderProgress();
